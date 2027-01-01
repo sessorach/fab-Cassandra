@@ -1,6 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { type Card, type Filters, TYPE_FILTERS, allTags, pitchName, search } from "./cards";
 import { type Slot, addCount, setCount } from "./deck";
+import { amount, readRunechants } from "./runechants";
 import { Art, CardLine, CardStats, Dialog, Draft, Stepper, useApp } from "./ui";
 
 const PAGE = 60;
@@ -116,6 +117,7 @@ export function CardDialog({ id, deckId, onClose }: { id: string; deckId?: strin
               ))}
             </div>
           )}
+          <RunechantCount card={card} />
           <NoteEditor key={card.id} card={card} siblings={siblings} />
           {usedIn.length > 0 && (
             <p>
@@ -133,6 +135,21 @@ export function CardDialog({ id, deckId, onClose }: { id: string; deckId?: strin
         </div>
       </div>
     </Dialog>
+  );
+}
+
+function RunechantCount({ card }: { card: Card }) {
+  const { store } = useApp();
+  const read = readRunechants(card);
+  const own = store.notes[card.id]?.runechants;
+  if (!read && own === undefined) return null;
+  const set = (runechants?: number) => store.setNote([card.id], (n) => ({ ...n, runechants }));
+  return (
+    <div class="filters">
+      <span>Runechants per copy</span>
+      <Stepper name="Runechants per copy" value={own ?? (read ? read.sure + read.maybe : 0)} onChange={set} />
+      {own === undefined ? <span class="hint">{amount(read!)} from the text</span> : <button onClick={() => set(undefined)}>Use the text{read ? ` (${amount(read)})` : ""}</button>}
+    </div>
   );
 }
 

@@ -32,7 +32,8 @@ export function readNotes(raw: unknown): Notes {
   const out: Notes = {};
   const cards = (raw as { cards?: Record<string, Partial<CardNote>> })?.cards ?? {};
   for (const [id, n] of Object.entries(cards)) {
-    out[id] = { tags: Array.isArray(n?.tags) ? n.tags.map(String) : [], note: n?.note ? String(n.note) : undefined, updated: Number(n?.updated) || 0 };
+    const runechants = typeof n?.runechants === "number" && n.runechants >= 0 ? Math.floor(n.runechants) : undefined;
+    out[id] = { tags: Array.isArray(n?.tags) ? n.tags.map(String) : [], note: n?.note ? String(n.note) : undefined, runechants, updated: Number(n?.updated) || 0 };
   }
   return out;
 }
@@ -142,11 +143,11 @@ export class Store {
     delete this.state.decks[id];
     this.touched();
   }
-  setNote(ids: string[], change: (n: CardNote) => { tags: string[]; note?: string }) {
+  setNote(ids: string[], change: (n: CardNote) => Omit<CardNote, "updated">) {
     const doc = { ...this.notes };
     for (const id of ids) {
       const next = change(doc[id] ?? { tags: [], updated: 0 });
-      doc[id] = { tags: [...new Set(next.tags.map((t) => t.trim()).filter(Boolean))].sort(), note: next.note || undefined, updated: Date.now() };
+      doc[id] = { tags: [...new Set(next.tags.map((t) => t.trim()).filter(Boolean))].sort(), note: next.note || undefined, runechants: next.runechants, updated: Date.now() };
     }
     this.state.notes = { ...this.state.notes, doc, dirty: true };
     this.touched();

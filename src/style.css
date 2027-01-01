@@ -136,6 +136,9 @@ table { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-n
 th, td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--rule); font-weight: 400; }
 th:first-child { text-align: left; overflow-wrap: anywhere; }
 thead th { color: var(--soft); font-size: 0.85rem; }
+.link { background: none; border: 0; padding: 4px 0; min-height: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.soft { color: var(--soft); }
+.big { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 .hand { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .art { display: block; width: 100%; aspect-ratio: 450 / 628; object-fit: cover; border-radius: 4.5% / 3.2%; background: var(--rule); }
 .art.missing { display: flex; flex-direction: column; justify-content: space-between; padding: 10%; border-top: 8px solid var(--pitch); font-size: 0.8rem; overflow: hidden; }
