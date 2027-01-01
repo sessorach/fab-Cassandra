@@ -3,13 +3,7 @@
  "name": "God's Strongest Runeblade",
  "format": "Classic Constructed",
  "cards": {
-  "amethyst-tiara": {
-   "main": 1
-  },
   "blessing-of-occult-red": {
-   "main": 3
-  },
-  "chains-of-mephetis-blue": {
    "main": 3
   },
   "crown-of-dichotomy": {
@@ -21,17 +15,14 @@
   "deadwood-dirge-red": {
    "main": 3
   },
+  "deathly-delight-blue": {
+   "main": 3
+  },
   "dimenxxional-ferryman-blue": {
    "main": 3
   },
   "dyadic-carapace": {
    "main": 1
-  },
-  "ebon-fold": {
-   "main": 1
-  },
-  "embalm-yellow": {
-   "main": 2
   },
   "fallen-herald-yellow": {
    "main": 2
@@ -60,13 +51,13 @@
   "invert-existence-blue": {
    "main": 3
   },
-  "looming-doom-blue": {
-   "main": 2
+  "murmuring-gloomblade-blue": {
+   "main": 3
   },
   "nullrune-boots": {
    "main": 1
   },
-  "oasis-respite-red": {
+  "pilfer-the-tomb-blue": {
    "main": 3
   },
   "quickdodge-flexors": {
@@ -90,16 +81,10 @@
   "runeblood-barrier-yellow": {
    "main": 3
   },
-  "runeblood-incantation-red": {
-   "main": 3
-  },
   "shelter-from-the-storm-red": {
    "main": 3
   },
   "sigil-of-solace-red": {
-   "main": 3
-  },
-  "sigil-of-suffering-red": {
    "main": 3
   },
   "sink-below-red": {
@@ -111,14 +96,14 @@
   "sonata-galaxia-red": {
    "main": 3
   },
-  "truce-blue": {
+  "unmovable-red": {
    "main": 3
   },
-  "unmovable-red": {
+  "vantom-wraith-blue": {
    "main": 3
   }
  },
  "created": 1798502213423,
- "updated": 1798502213423,
+ "updated": 1798771619150,
  "hero": "viserai-the-forsaken"
 }
