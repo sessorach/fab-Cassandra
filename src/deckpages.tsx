@@ -3,6 +3,7 @@ import { type Card, label } from "./cards";
 import { CardSearch } from "./cardviews";
 import { type Deck, type Entry, type Slot, addCount, cloneDeck, diff, drawable, entries, groupByType, isArena, move, newDeck, oddsGroups, problems, setCount, stats, total } from "./deck";
 import { atLeast, bothAtLeast, shuffle } from "./odds";
+import { amount, deckRunechants, range } from "./runechants";
 import { exportText, fabraryUrl, parseDeck, resolve } from "./text";
 import { Art, CardLine, Dialog, Draft, Stepper, copyText, useApp } from "./ui";
 
@@ -365,6 +366,7 @@ function Balance({ deck, hero }: { deck: Deck; hero?: Card }) {
         <Bars title="Cost" counts={s.cost} names={["0", "1", "2", "3", "4+"]} />
         <Bars title="Block" counts={s.block} names={["0", "1", "2", "3", "4+"]} />
       </div>
+      <RunechantTotal deck={deck} />
       <h3>Odds</h3>
       <div class="ask">
         <span>Drawing</span>
@@ -411,6 +413,56 @@ function Balance({ deck, hero }: { deck: Deck; hero?: Card }) {
         ))}
       </div>
     </section>
+  );
+}
+
+function RunechantTotal({ deck }: { deck: Deck }) {
+  const { db, store, openCard } = useApp();
+  const { once, repeats, sure, most } = deckRunechants(db, deck, store.notes);
+  if (!once.length && !repeats.length) return null;
+  const open = once.filter((l) => l.each.open);
+  const row = (l: (typeof once)[number], all: string) => (
+    <tr key={l.card.id}>
+      <th>
+        <button class="link" onClick={() => openCard(l.card.id, deck.id)}>
+          {label(l.card)}
+        </button>
+      </th>
+      <td>{l.n}</td>
+      <td>
+        {amount(l.each)}
+        {l.yours && <span class="soft"> (yours)</span>}
+      </td>
+      <td>{all}</td>
+    </tr>
+  );
+  return (
+    <>
+      <h3>Runechants</h3>
+      <p>
+        Using every card once makes <b class="big">{range(sure, most)}</b>
+        {open.length > 0 && <> plus whatever {open.map((l) => label(l.card)).join(", ")} {open.length === 1 ? "makes" : "make"}</>}.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Card</th>
+            <th>Runs</th>
+            <th>Each</th>
+            <th>All</th>
+          </tr>
+        </thead>
+        <tbody>
+          {once.map((l) => row(l, amount(l.each, l.n)))}
+          {repeats.map((l) => row(l, "each turn"))}
+        </tbody>
+      </table>
+      <p class="hint">
+        {most > sure && "The higher number needs every “if” and “when this hits” to work out. "}
+        {repeats.length > 0 && "Anything marked “each turn” is left out of the total. "}
+        Read from the card text. Open a card to set your own number, such as what X usually is.
+      </p>
+    </>
   );
 }
 

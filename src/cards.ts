@@ -94,6 +94,8 @@ export class CardDb {
 export interface CardNote {
   tags: string[];
   note?: string;
+  /** Your own count of the Runechants one copy makes, over the one read from its text. */
+  runechants?: number;
   updated: number;
 }
 export type Notes = Record<string, CardNote>;

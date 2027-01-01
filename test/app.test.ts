@@ -4,6 +4,7 @@ import { CardDb, type CardNote, search } from "../src/cards";
 import { addCount, cloneDeck, diff, drawable, entries, move, newDeck, oddsGroups, problems, stats, total } from "../src/deck";
 import { GitHubError } from "../src/github";
 import { atLeast, bothAtLeast } from "../src/odds";
+import { amount, deckRunechants, readRunechants } from "../src/runechants";
 import { Store } from "../src/store";
 import { exportText, fabraryUrl, parseDeck, resolve } from "../src/text";
 
@@ -105,6 +106,49 @@ describe("deck", () => {
   });
 });
 
+describe("runechants", () => {
+  it("reads what each kind of wording makes", () => {
+    const read = (id: string) => {
+      const r = readRunechants(db.byId.get(id)!);
+      return r && amount(r) + (r.repeats ? " a turn" : "");
+    };
+    const expected: Record<string, string | undefined> = {
+      "read-the-runes-red": "3",
+      "reduce-to-runechant-blue": "1",
+      "blessing-of-occult-yellow": "2",
+      "runeblood-incantation-red": "3", // one per verse counter
+      "malefic-incantation-red": "0–3", // needs attack actions
+      "deadwood-dirge-red": "0–3", // needs an aura
+      "haunting-rendition-red": "0–1",
+      "mauvrion-skies-red": "0–3",
+      "murmuring-gloomblade-blue": "1–2", // attacks or hits
+      "splintering-deadwood-red": "0–2",
+      "dread-triptych-blue": "0–3",
+      "sonata-fantasmia-blue": "X",
+      "deathly-wail-red": "X",
+      "germinate-blue": "1 + X",
+      "grasp-of-the-arknight": "1 a turn",
+      viserai: "0–1 a turn",
+      // Mention Runechants without making any.
+      "sonata-galaxia-red": undefined,
+      "looming-doom-blue": undefined,
+      "viserai-the-forsaken": undefined,
+      "sink-below-red": undefined,
+    };
+    expect(Object.fromEntries(Object.keys(expected).map((id) => [id, read(id)]))).toEqual(expected);
+  });
+  it("totals the main deck, and lets your own number win", () => {
+    const d = newDeck({
+      hero: "viserai-rune-blood",
+      cards: { "read-the-runes-red": { main: 3, side: 2 }, "deadwood-dirge-red": { main: 2 }, "sonata-fantasmia-blue": { main: 3 }, "grasp-of-the-arknight": { main: 1 }, "blessing-of-occult-red": { maybe: 3 } },
+    });
+    const t = deckRunechants(db, d, {});
+    expect([t.sure, t.most, t.repeats.length]).toEqual([9, 15, 2]);
+    const own = deckRunechants(db, d, { "sonata-fantasmia-blue": { tags: [], runechants: 4, updated: 1 } });
+    expect([own.sure, own.most]).toEqual([21, 27]);
+  });
+});
+
 describe("odds", () => {
   it("matches known hypergeometric values", () => {
     expect(atLeast(60, 3, 4, 1)).toBeCloseTo(1 - (57 * 56 * 55 * 54) / (60 * 59 * 58 * 57), 10);
@@ -185,6 +229,15 @@ describe("saving to the repo", () => {
     await phone.sync();
     expect(phone.decks).toEqual([]);
     expect(repo.files.has(`decks/${d.id}.json`)).toBe(false);
+  });
+  it("carries your own Runechant counts, and editing tags keeps them", async () => {
+    const repo = new FakeRepo();
+    const [pc, phone] = [repo.device(), repo.device()];
+    pc.setNote(["a"], (n) => ({ ...n, runechants: 0 }));
+    pc.setNote(["a"], (n) => ({ ...n, tags: ["x"] }));
+    await pc.sync();
+    await phone.sync();
+    expect(phone.notes.a).toMatchObject({ tags: ["x"], runechants: 0 });
   });
   it("keeps both versions when two devices edit the same deck", async () => {
     const repo = new FakeRepo();
